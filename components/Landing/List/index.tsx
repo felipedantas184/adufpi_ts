@@ -233,7 +233,7 @@ const List = ({ availableRooms, totaldays, filterByDate, fromdate, todate }: any
           <Subtitle style={{ fontSize: 16 }}>Os quartos a seguir são compartilhados e outras pessoas podem se hospedar no mesmo apartamento. <br />As reservas devem ser feitas para um hóspede por vez.</Subtitle>
         </div>
         <Cards>
-          {availableRooms.sort(byName).filter((item: any) => item.title.slice(6, 14) == 'Coletiva' && (item.title.slice(20,29) == "Masculino" || item.title.slice(15,17) == "12" || item.title.slice(15,17) == "13")).map((room: any) => (
+          {availableRooms.sort(byName).filter((item: any) => item.title.slice(6, 14) == 'Coletiva' && (item.title.slice(20,29) == "Masculino" || item.title.slice(15,17) == "12")).map((room: any) => (
             <Card key={room.id} >
               <ImgWrap><Image src={room.imageurl} alt={room.title} fill /></ImgWrap>
               <Text>
