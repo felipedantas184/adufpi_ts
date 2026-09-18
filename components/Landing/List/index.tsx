@@ -8,16 +8,15 @@ const { RangePicker } = DatePicker;
 import locale from 'antd/lib/date-picker/locale/pt_BR';
 import moment from 'moment';
 import { useAuth } from "@/context/AuthContext";
-import { useEffect, useState } from "react";
-import { doc, getDoc } from "firebase/firestore";
-import fireDB from "@/firebase/initFirebase";
 
 
 const List = ({ availableRooms, totaldays, filterByDate, fromdate, todate }: any) => {
   const router = useRouter()
-  const { user } = useAuth()
-  const [userData, setUserData] = useState<any>()
-  const [loading, setLoading] = useState<boolean>(true)
+  const { user, userData, loadingUser } = useAuth()
+
+  // Mantém o mesmo guard de render anterior: só mostra preços
+  // quando userData estiver carregado.
+  const loading = loadingUser || !userData
 
   const disabledDate = (current: any) => {
     return current && current < moment().startOf('day')
@@ -31,20 +30,6 @@ const List = ({ availableRooms, totaldays, filterByDate, fromdate, todate }: any
       }
     }, /**`/checkout/${room.id}`*/)
   }
-
-  useEffect(() => {
-    async function getBookings() {
-      if (user !== null) {
-        const data = await getDoc(doc(fireDB, "users", user?.uid));
-        const userData = data.data()
-
-        setUserData(userData)
-        setLoading(false)
-      }
-    }
-
-    getBookings()
-  }, [user])
 
   //FILTER//
   function byName(a: any, b: any) {

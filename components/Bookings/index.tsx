@@ -82,12 +82,15 @@ const Bookings = ({ rooms }: any) => {
                 currency: 'BRL',
               }).format(bookingAmount),
               bookingId: bookingId,
-              cancelledBy: user?.displayName,      // novo
-              cancelledByEmail: user?.email        // novo
+              cancelledBy: user?.displayName,
+              cancelledByEmail: user?.email
             });
           })
+          // 🔑 Atualiza estado local em vez de recarregar a página.
+          // Antes, `location.reload()` refazia todo o SSR e recobrava
+          // as leituras do Firebase.
+          setBookings((prev: any) => prev.filter((b: any) => b.id !== bookingId))
           alert("Reserva cancelada!")
-          location.reload()
         } else {
           alert('Não é possível cancelar reservas passadas.')
         }

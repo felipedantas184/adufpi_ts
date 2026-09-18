@@ -52,52 +52,39 @@ const Admin = ({ bookings, rooms, users }: any) => {
   async function bookingEdit(booking: any) {
     setEditingBooking(booking)
   }
+
   async function updateData(bookingId: string) {
     try {
       if (confirm("Você tem certeza de que deseja atualizar esta reserva?") == true) {
-        (updatePayment && updateStatus && updateAmount) ? (
-          await updateDoc(doc(fireDB, "bookings", bookingId), {
-            payment: updatePayment,
-            status: updateStatus,
-            amount: updateAmount
-          })
-        ) : (updatePayment && !updateStatus && !updateAmount) ? (
-          await updateDoc(doc(fireDB, "bookings", bookingId), {
-            payment: updatePayment
-          })
-        ) : (!updatePayment && updateStatus && !updateAmount) ? (
-          await updateDoc(doc(fireDB, "bookings", bookingId), {
-            status: updateStatus
-          })
-        ) : (!updatePayment && !updateStatus && updateAmount) ? (
-          await updateDoc(doc(fireDB, "bookings", bookingId), {
-            amount: updateAmount
-          })
-        ) : (updatePayment && updateStatus && !updateAmount) ? (
-          await updateDoc(doc(fireDB, "bookings", bookingId), {
-            payment: updatePayment,
-            status: updateStatus
-          })
-        ) : (!updatePayment && updateStatus && updateAmount) ? (
-          await updateDoc(doc(fireDB, "bookings", bookingId), {
-            status: updateStatus,
-            amount: updateAmount
-          })
-        ) : (updatePayment && !updateStatus && updateAmount) ? (
-          await updateDoc(doc(fireDB, "bookings", bookingId), {
-            payment: updatePayment,
-            amount: updateAmount
-          })
-        ) : (!updatePayment && !updateStatus && !updateAmount) ? (
+        const payload: any = {}
+        if (updatePayment !== undefined) payload.payment = updatePayment
+        if (updateStatus !== undefined) payload.status = updateStatus
+        if (updateAmount !== undefined) payload.amount = updateAmount
+
+        if (Object.keys(payload).length === 0) {
           alert('Não há nada para atualizar')
-        ) : (alert('Nada para realizar'))
+          return
+        }
+
+        await updateDoc(doc(fireDB, "bookings", bookingId), payload)
+
+        // 🔑 Atualização local em vez de location.reload().
+        // Antes, cada save dispara um SSR completo do admin
+        // (~900+ reads por pageview).
+        setFilteredBookings((prev: any) =>
+          prev.map((b: any) => (b.id === bookingId ? { ...b, ...payload } : b))
+        )
+        setEditingBooking(null)
+        setUpdatePayment(undefined)
+        setUpdateStatus(undefined)
+        setUpdateAmount(undefined)
         alert("Reserva atualizada!")
-        location.reload()
       }
     } catch (error) {
       alert(error)
     }
   }
+
   async function deleteData(bookingId: string, roomId: string, bookingFrom: string, bookingTo: string, bookingUserId: string, bookingAmount: number) {
     try {
       if (confirm("Você tem certeza de que deseja cancelar esta reserva?" + roomId) == true) {
@@ -121,17 +108,19 @@ const Admin = ({ bookings, rooms, users }: any) => {
               currency: 'BRL',
             }).format(bookingAmount),
             bookingId: bookingId,
-            cancelledBy: user?.displayName,      // admin logado
-            cancelledByEmail: user?.email        // e-mail do admin
+            cancelledBy: user?.displayName,
+            cancelledByEmail: user?.email
           });
         })
+        // 🔑 Remove localmente em vez de recarregar a página.
+        setFilteredBookings((prev: any) => prev.filter((b: any) => b.id !== bookingId))
         alert("Reserva cancelada!")
-        location.reload()
       }
     } catch (error) {
       alert(error)
     }
   }
+
   const getTotalAmount = () => {
     const value = filteredBookings.filter((selectedFilter === 'Pago') ? ((item: any) => item.status == 'Pago') : (selectedFilter === 'Pendente') ? ((item: any) => item.status == 'Pendente') : ((item: any) => (item.status == 'Pago' || item.status == "Pendente"))).reduce((prev: any, curr: any) => prev + curr.amount, 0)
 
