@@ -275,12 +275,12 @@ const AdminDiagnostico = () => {
               <StatBox $tone="ok">
                 <StatLabel>Reservas pagas</StatLabel>
                 <StatValue>{cheap.paid}</StatValue>
-                <StatHint>status == "Pago"</StatHint>
+<StatHint>status == &quot;Pago&quot;</StatHint>
               </StatBox>
               <StatBox $tone="warn">
                 <StatLabel>Reservas pendentes</StatLabel>
                 <StatValue>{cheap.pending}</StatValue>
-                <StatHint>status == "Pendente"</StatHint>
+<StatHint>status == &quot;Pendente&quot;</StatHint>
               </StatBox>
               <StatBox>
                 <StatLabel>Quartos</StatLabel>
@@ -467,7 +467,7 @@ const AdminDiagnostico = () => {
                 {deep.oldPending > 0 && (
                   <ListItem $tone="danger">
                     <b>{deep.oldPending} reservas pendentes já vencidas.</b> Considere
-                    marcá-las como "Expirado" ou deletá-las — hoje inflam a contagem
+                    marcá-las como &quot;Expirado&quot; ou deletá-las — hoje inflam a contagem
                     e confundem relatórios.
                   </ListItem>
                 )}
