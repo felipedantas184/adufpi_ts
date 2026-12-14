@@ -6,8 +6,14 @@ import { useRouter } from "next/router";
 import { BData, Boxes, BResume, Button, CBox, CLabel, CName, Container, Cost, CTitle, HBox, Heading, ImgWrap, Info, Input, Title, Wrapper } from "./CheckoutStyles";
 import { sendContactForm } from "../../lib/api";
 import moment from "moment";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+
+const DATE_FORMAT = 'DD-MM-YYYY';
+
+// Parse estrito: retorna moment inválido se a string não estiver exatamente no formato DD-MM-YYYY.
+const parseDate = (str: unknown) =>
+  typeof str === 'string' && str ? moment(str, DATE_FORMAT, true) : moment.invalid();
 
 const Checkout = ({ room, roomId }: any) => {
   const { user, userData } = useAuth();
@@ -28,6 +34,29 @@ const Checkout = ({ room, roomId }: any) => {
   const [contractChecked, setContractChecked] = useState<boolean>(false)
 
   const { from, to } = router.query;
+
+  // ===== REDIRECIONAMENTO ANTECIPADO =====
+  // Se a URL já vier com check-in no domingo ou estadia > 15 dias, redireciona
+  // antes de o usuário preencher o formulário.
+  useEffect(() => {
+    if (!router.isReady) return;
+
+    const fromDate = parseDate(from);
+    const toDate = parseDate(to);
+
+    if (fromDate.isValid() && fromDate.day() === 0) {
+      alert("Não é possível fazer check-in aos domingos. Escolha outra data.");
+      router.replace({ pathname: '/' });
+      return;
+    }
+
+    if (fromDate.isValid() && toDate.isValid() && toDate.diff(fromDate, 'days') > 15) {
+      alert("A permanência máxima é de 15 dias.");
+      router.replace({ pathname: '/' });
+      return;
+    }
+  }, [router.isReady, from, to]);
+
   var totaldays = moment.duration(moment(to, 'DD-MM-YYYY').diff(moment(from, 'DD-MM-YYYY'))).asDays()
   if (totaldays == 0) {
     totaldays = 1
@@ -41,6 +70,25 @@ const Checkout = ({ room, roomId }: any) => {
   }
 
   async function adddata() {
+    // ===== GUARDA DE SEGURANÇA =====
+    // Mesmo que o useEffect não tenha rodado (navegação programática,
+    // DOM manipulado etc.), a reserva não pode ser gravada com dados inválidos.
+    const fromDate = parseDate(from);
+    const toDate = parseDate(to);
+
+    if (fromDate.isValid() && fromDate.day() === 0) {
+      alert("Não é possível fazer check-in aos domingos. Escolha outra data.");
+      router.replace({ pathname: '/' });
+      return;
+    }
+
+    if (fromDate.isValid() && toDate.isValid() && toDate.diff(fromDate, 'days') > 15) {
+      alert("A permanência máxima é de 15 dias.");
+      router.replace({ pathname: '/' });
+      return;
+    }
+
+    // ===== LÓGICA ORIGINAL =====
     const data = await getDoc(doc(fireDB, "rooms", roomId));
     const validateRoom = data.data()
 
